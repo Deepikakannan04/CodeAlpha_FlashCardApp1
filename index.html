@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcard Quiz App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }body {
+  background: #f4f6f8;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.app {
+  background: #ffffff;
+  width: 400px;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.flashcard {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  min-height: 120px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  background: #007bff;
+  color: white;
+}
+
+button:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #6c757d;
+}
+
+.danger {
+  background: #dc3545;
+}
+
+.form {
+  margin-top: 15px;
+}
+
+.form input, .form textarea {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.form button {
+  width: 100%;
+}
+
+.card-index {
+  text-align: center;
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Flashcards</h1><div class="card-index" id="cardIndex"></div>
+
+<div class="flashcard" id="flashcard">
+  No flashcards. Add one below.
+</div>
+
+<div class="controls">
+  <button id="prevBtn">Previous</button>
+  <button id="showBtn" class="secondary">Show Answer</button>
+  <button id="nextBtn">Next</button>
+</div>
+
+<div class="controls">
+  <button id="editBtn" class="secondary">Edit</button>
+  <button id="deleteBtn" class="danger">Delete</button>
+</div>
+
+<div class="form">
+  <h3>Add / Edit Flashcard</h3>
+  <input type="text" id="questionInput" placeholder="Question" />
+  <textarea id="answerInput" placeholder="Answer"></textarea>
+  <button id="saveBtn">Save Flashcard</button>
+</div>
+
+  </div>  <script>
+    let flashcards = [];
+    let currentIndex = 0;
+    let showingAnswer = false;
+    let editMode = false;
+
+    const flashcardEl = document.getElementById("flashcard");
+    const cardIndexEl = document.getElementById("cardIndex");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const showBtn = document.getElementById("showBtn");
+    const editBtn = document.getElementById("editBtn");
+    const deleteBtn = document.getElementById("deleteBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const questionInput = document.getElementById("questionInput");
+    const answerInput = document.getElementById("answerInput");
+
+    function renderCard() {
+      if (flashcards.length === 0) {
+        flashcardEl.textContent = "No flashcards. Add one below.";
+        cardIndexEl.textContent = "";
+        return;
+      }
+
+      const card = flashcards[currentIndex];
+      flashcardEl.textContent = showingAnswer ? card.answer : card.question;
+      cardIndexEl.textContent = `Card ${currentIndex + 1} of ${flashcards.length}`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === flashcards.length - 1;
+    }
+
+    showBtn.addEventListener("click", () => {
+      if (flashcards.length === 0) return;
+      showingAnswer = !showingAnswer;
+      showBtn.textContent = showingAnswer ? "Show Question" : "Show Answer";
+      renderCard();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        showingAnswer = false;
+        showBtn.textContent = "Show Answer";
+        renderCard();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < flashcards.length - 1) {
+        currentIndex++;
+        showingAnswer = false;
+        showBtn.textContent = "Show Answer";
+        renderCard();
+      }
+    });
+
+    saveBtn.addEventListener("click", () => {
+      const question = questionInput.value.trim();
+      const answer = answerInput.value.trim();
+
+      if (!question || !answer) return alert("Please enter both question and answer");
+
+      if (editMode) {
+        flashcards[currentIndex] = { question, answer };
+        editMode = false;
+        saveBtn.textContent = "Save Flashcard";
+      } else {
+        flashcards.push({ question, answer });
+        currentIndex = flashcards.length - 1;
+      }
+
+      questionInput.value = "";
+      answerInput.value = "";
+      showingAnswer = false;
+      showBtn.textContent = "Show Answer";
+      renderCard();
+    });
+
+    editBtn.addEventListener("click", () => {
+      if (flashcards.length === 0) return;
+      const card = flashcards[currentIndex];
+      questionInput.value = card.question;
+      answerInput.value = card.answer;
+      editMode = true;
+      saveBtn.textContent = "Update Flashcard";
+    });
+
+    deleteBtn.addEventListener("click", () => {
+      if (flashcards.length === 0) return;
+      flashcards.splice(currentIndex, 1);
+      if (currentIndex > 0) currentIndex--;
+      showingAnswer = false;
+      showBtn.textContent = "Show Answer";
+      renderCard();
+    });
+
+    renderCard();
+  </script></body>
+</html>
